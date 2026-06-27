@@ -1,0 +1,973 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: InfraIQ IT Infrastructure Intelligence Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: tickets
+    description: Help Desk Ticket operations
+  - name: assets
+    description: Asset Inventory operations
+  - name: incidents
+    description: Incident Manager operations
+  - name: network-scans
+    description: Vulnerability Scanner operations
+  - name: dashboard
+    description: Dashboard summary operations
+  - name: ai
+    description: AI-powered tools
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # ─── TICKETS ────────────────────────────────────────────────────────────────
+  /tickets:
+    get:
+      operationId: listTickets
+      tags: [tickets]
+      summary: List all tickets
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: priority
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+    post:
+      operationId: createTicket
+      tags: [tickets]
+      summary: Create a ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+
+  /tickets/{id}:
+    get:
+      operationId: getTicket
+      tags: [tickets]
+      summary: Get a ticket by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ticket details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTicket
+      tags: [tickets]
+      summary: Update a ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+    delete:
+      operationId: deleteTicket
+      tags: [tickets]
+      summary: Delete a ticket
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── ASSETS ─────────────────────────────────────────────────────────────────
+  /assets:
+    get:
+      operationId: listAssets
+      tags: [assets]
+      summary: List all assets
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: asset_type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Asset"
+    post:
+      operationId: createAsset
+      tags: [assets]
+      summary: Create an asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+
+  /assets/{id}:
+    get:
+      operationId: getAsset
+      tags: [assets]
+      summary: Get an asset by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Asset details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAsset
+      tags: [assets]
+      summary: Update an asset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+    delete:
+      operationId: deleteAsset
+      tags: [assets]
+      summary: Delete an asset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── INCIDENTS ──────────────────────────────────────────────────────────────
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List all incidents
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: severity
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Create an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get an incident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+    delete:
+      operationId: deleteIncident
+      tags: [incidents]
+      summary: Delete an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── NETWORK SCANS ──────────────────────────────────────────────────────────
+  /network-scans:
+    get:
+      operationId: listNetworkScans
+      tags: [network-scans]
+      summary: List all network scans
+      responses:
+        "200":
+          description: List of scans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NetworkScan"
+    post:
+      operationId: createNetworkScan
+      tags: [network-scans]
+      summary: Save a network scan result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NetworkScanInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NetworkScan"
+
+  /network-scans/{id}:
+    get:
+      operationId: getNetworkScan
+      tags: [network-scans]
+      summary: Get a network scan by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Scan details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NetworkScan"
+    delete:
+      operationId: deleteNetworkScan
+      tags: [network-scans]
+      summary: Delete a scan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── DASHBOARD ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: NOC dashboard summary counts and recent alerts
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  # ─── AI TOOLS ───────────────────────────────────────────────────────────────
+  /ai/scan:
+    post:
+      operationId: runVulnerabilityScan
+      tags: [ai]
+      summary: Run AI-powered vulnerability scan on a target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanRequest"
+      responses:
+        "200":
+          description: Scan result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+
+  /ai/network-tool:
+    post:
+      operationId: runNetworkTool
+      tags: [ai]
+      summary: Run a network diagnostic tool (ping, traceroute, dns, whois, ports, ssl)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NetworkToolRequest"
+      responses:
+        "200":
+          description: Tool output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NetworkToolResult"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    # ─── TICKET ───────────────────────────────────────────────────────────────
+    Ticket:
+      type: object
+      required: [id, title, category, priority, status, requester_name, requester_email, sla_breach, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+        ticket_id:
+          type: ["string", "null"]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [hardware, software, network, security, access, cloud, other]
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        assigned_to:
+          type: ["string", "null"]
+        requester_name:
+          type: string
+        requester_email:
+          type: string
+        resolution_notes:
+          type: ["string", "null"]
+        resolved_at:
+          type: ["string", "null"]
+        sla_breach:
+          type: boolean
+        created_at:
+          type: string
+        updated_at:
+          type: string
+
+    TicketInput:
+      type: object
+      required: [title, category, priority, status, requester_name, requester_email]
+      properties:
+        ticket_id:
+          type: ["string", "null"]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [hardware, software, network, security, access, cloud, other]
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        assigned_to:
+          type: ["string", "null"]
+        requester_name:
+          type: string
+        requester_email:
+          type: string
+        resolution_notes:
+          type: ["string", "null"]
+        resolved_at:
+          type: ["string", "null"]
+        sla_breach:
+          type: boolean
+
+    TicketUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [hardware, software, network, security, access, cloud, other]
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        status:
+          type: string
+          enum: [open, in_progress, resolved, closed]
+        assigned_to:
+          type: ["string", "null"]
+        resolution_notes:
+          type: ["string", "null"]
+        resolved_at:
+          type: ["string", "null"]
+        sla_breach:
+          type: boolean
+
+    # ─── ASSET ────────────────────────────────────────────────────────────────
+    Asset:
+      type: object
+      required: [id, asset_name, asset_type, status, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+        asset_name:
+          type: string
+        asset_type:
+          type: string
+          enum: [server, workstation, laptop, switch, router, firewall, cloud_instance, storage, printer, other]
+        ip_address:
+          type: ["string", "null"]
+        mac_address:
+          type: ["string", "null"]
+        os:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        assigned_user:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [online, offline, maintenance, decommissioned]
+        purchase_date:
+          type: ["string", "null"]
+        warranty_expiry:
+          type: ["string", "null"]
+        serial_number:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: string
+
+    AssetInput:
+      type: object
+      required: [asset_name, asset_type, status]
+      properties:
+        asset_name:
+          type: string
+        asset_type:
+          type: string
+          enum: [server, workstation, laptop, switch, router, firewall, cloud_instance, storage, printer, other]
+        ip_address:
+          type: ["string", "null"]
+        mac_address:
+          type: ["string", "null"]
+        os:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        assigned_user:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [online, offline, maintenance, decommissioned]
+        purchase_date:
+          type: ["string", "null"]
+        warranty_expiry:
+          type: ["string", "null"]
+        serial_number:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    AssetUpdate:
+      type: object
+      properties:
+        asset_name:
+          type: string
+        asset_type:
+          type: string
+          enum: [server, workstation, laptop, switch, router, firewall, cloud_instance, storage, printer, other]
+        ip_address:
+          type: ["string", "null"]
+        mac_address:
+          type: ["string", "null"]
+        os:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        assigned_user:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [online, offline, maintenance, decommissioned]
+        purchase_date:
+          type: ["string", "null"]
+        warranty_expiry:
+          type: ["string", "null"]
+        serial_number:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    # ─── INCIDENT ─────────────────────────────────────────────────────────────
+    Incident:
+      type: object
+      required: [id, title, severity, status, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+        incident_id:
+          type: ["string", "null"]
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [P1, P2, P3, P4]
+        status:
+          type: string
+          enum: [active, investigating, mitigated, resolved]
+        affected_systems:
+          type: ["string", "null"]
+        impact:
+          type: ["string", "null"]
+        root_cause:
+          type: ["string", "null"]
+        timeline:
+          type: ["string", "null"]
+        assigned_team:
+          type: ["string", "null"]
+        resolved_at:
+          type: ["string", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: string
+
+    IncidentInput:
+      type: object
+      required: [title, severity, status]
+      properties:
+        incident_id:
+          type: ["string", "null"]
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [P1, P2, P3, P4]
+        status:
+          type: string
+          enum: [active, investigating, mitigated, resolved]
+        affected_systems:
+          type: ["string", "null"]
+        impact:
+          type: ["string", "null"]
+        root_cause:
+          type: ["string", "null"]
+        timeline:
+          type: ["string", "null"]
+        assigned_team:
+          type: ["string", "null"]
+        resolved_at:
+          type: ["string", "null"]
+
+    IncidentUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [P1, P2, P3, P4]
+        status:
+          type: string
+          enum: [active, investigating, mitigated, resolved]
+        affected_systems:
+          type: ["string", "null"]
+        impact:
+          type: ["string", "null"]
+        root_cause:
+          type: ["string", "null"]
+        timeline:
+          type: ["string", "null"]
+        assigned_team:
+          type: ["string", "null"]
+        resolved_at:
+          type: ["string", "null"]
+
+    # ─── NETWORK SCAN ─────────────────────────────────────────────────────────
+    NetworkScan:
+      type: object
+      required: [id, target, scan_type, risk_score, risk_level, created_at]
+      properties:
+        id:
+          type: integer
+        target:
+          type: string
+        scan_type:
+          type: string
+          enum: [domain, ip]
+        risk_score:
+          type: number
+        risk_level:
+          type: string
+          enum: [critical, high, medium, low, safe]
+        open_ports_json:
+          type: ["string", "null"]
+        vulnerabilities_json:
+          type: ["string", "null"]
+        services_json:
+          type: ["string", "null"]
+        summary:
+          type: ["string", "null"]
+        total_vulnerabilities:
+          type: ["integer", "null"]
+        critical_count:
+          type: ["integer", "null"]
+        high_count:
+          type: ["integer", "null"]
+        medium_count:
+          type: ["integer", "null"]
+        low_count:
+          type: ["integer", "null"]
+        dns_info:
+          type: ["string", "null"]
+        ssl_info:
+          type: ["string", "null"]
+        whois_info:
+          type: ["string", "null"]
+        created_at:
+          type: string
+
+    NetworkScanInput:
+      type: object
+      required: [target, scan_type, risk_score, risk_level]
+      properties:
+        target:
+          type: string
+        scan_type:
+          type: string
+          enum: [domain, ip]
+        risk_score:
+          type: number
+        risk_level:
+          type: string
+          enum: [critical, high, medium, low, safe]
+        open_ports_json:
+          type: ["string", "null"]
+        vulnerabilities_json:
+          type: ["string", "null"]
+        services_json:
+          type: ["string", "null"]
+        summary:
+          type: ["string", "null"]
+        total_vulnerabilities:
+          type: ["integer", "null"]
+        critical_count:
+          type: ["integer", "null"]
+        high_count:
+          type: ["integer", "null"]
+        medium_count:
+          type: ["integer", "null"]
+        low_count:
+          type: ["integer", "null"]
+        dns_info:
+          type: ["string", "null"]
+        ssl_info:
+          type: ["string", "null"]
+        whois_info:
+          type: ["string", "null"]
+
+    # ─── DASHBOARD ────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [open_tickets, critical_tickets, assets_online, active_incidents, total_tickets, total_assets, total_incidents, total_scans, recent_alerts]
+      properties:
+        open_tickets:
+          type: integer
+        critical_tickets:
+          type: integer
+        assets_online:
+          type: integer
+        active_incidents:
+          type: integer
+        total_tickets:
+          type: integer
+        total_assets:
+          type: integer
+        total_incidents:
+          type: integer
+        total_scans:
+          type: integer
+        ticket_by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        ticket_by_priority:
+          type: object
+          additionalProperties:
+            type: integer
+        asset_by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        incident_by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        recent_alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+
+    Alert:
+      type: object
+      required: [type, message, severity, source]
+      properties:
+        type:
+          type: string
+        message:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low, info]
+        source:
+          type: string
+        entity_id:
+          type: ["integer", "null"]
+
+    # ─── AI ───────────────────────────────────────────────────────────────────
+    ScanRequest:
+      type: object
+      required: [target]
+      properties:
+        target:
+          type: string
+
+    ScanResult:
+      type: object
+      required: [risk_score, risk_level, summary]
+      properties:
+        risk_score:
+          type: number
+        risk_level:
+          type: string
+          enum: [critical, high, medium, low, safe]
+        summary:
+          type: string
+        open_ports:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        services:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        vulnerabilities:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        dns_info:
+          type: ["string", "null"]
+        ssl_info:
+          type: ["string", "null"]
+        whois_info:
+          type: ["string", "null"]
+        total_vulnerabilities:
+          type: integer
+        critical_count:
+          type: integer
+        high_count:
+          type: integer
+        medium_count:
+          type: integer
+        low_count:
+          type: integer
+
+    NetworkToolRequest:
+      type: object
+      required: [tool, target]
+      properties:
+        tool:
+          type: string
+          enum: [ping, traceroute, dns, whois, ports, ssl]
+        target:
+          type: string
+
+    NetworkToolResult:
+      type: object
+      required: [tool, target, output]
+      properties:
+        tool:
+          type: string
+        target:
+          type: string
+        output:
+          type: string
+        success:
+          type: boolean

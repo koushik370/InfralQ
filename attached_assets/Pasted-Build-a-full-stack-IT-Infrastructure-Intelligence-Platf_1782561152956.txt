@@ -1,0 +1,82 @@
+Build a full-stack IT Infrastructure Intelligence Platform on Base44 using React + Tailwind CSS + Vite with a dark theme (#070b14 background), cyan/blue/purple accents, shadcn/ui components, lucide-react icons, framer-motion animations, and recharts charts.
+
+ENTITIES TO CREATE:
+1. Ticket: ticket_id, title, description, category (hardware/software/network/security/access/cloud/other), priority (critical/high/medium/low), status (open/in_progress/resolved/closed), assigned_to, requester_name, requester_email, resolution_notes, resolved_at, sla_breach (boolean)
+2. Asset: asset_name, asset_type (server/workstation/laptop/switch/router/firewall/cloud_instance/storage/printer/other), ip_address, mac_address, os, location, department, assigned_user, status (online/offline/maintenance/decommissioned), purchase_date, warranty_expiry, serial_number, notes
+3. Incident: incident_id, title, severity (P1/P2/P3/P4), status (active/investigating/mitigated/resolved), affected_systems, impact, root_cause, timeline, assigned_team, resolved_at
+4. NetworkScan: target, scan_type (domain/ip), risk_score (number), risk_level (critical/high/medium/low/safe), open_ports_json, vulnerabilities_json, services_json, summary, total_vulnerabilities, critical_count, high_count, medium_count, low_count, dns_info, ssl_info, whois_info
+
+LAYOUT: Sidebar layout wrapping all pages. Sidebar has: brand logo "InfraIQ" with Shield icon, nav links with colored icons, bottom footer with green pulse "Systems Online" dot, mobile hamburger drawer. Nav links: Dashboard (/), Help Desk (/helpdesk), Scanner (/scanner), Assets (/assets), Incidents (/incidents), Network Tools (/network).
+
+PAGE 1 — NOC DASHBOARD (/):
+- PageHeader: LayoutDashboard icon, "NOC Dashboard", "Live" green pulse badge
+- 4 StatCards pulling real DB counts: Open Tickets (blue), Critical Tickets (red), Assets Online (green), Active Incidents (orange) — use framer-motion entrance animations
+- System Health panel: animated progress bars for CPU/Memory/Network/Disk I/O — values calculated from real asset count and open ticket count
+- Network Traffic AreaChart (inbound/outbound Mbps, weekly, cyan+purple gradients)
+- Service Uptime AreaChart (24h, green gradient, dips based on active incident count, show average % below)
+- Recent Alerts panel: built from REAL entity data — critical open tickets → red alerts, active/investigating incidents → orange/red alerts, offline assets → orange alerts, maintenance assets → yellow alerts, high-risk scans → red alerts. If nothing, show "All systems operating normally" info alert.
+
+PAGE 2 — HELP DESK (/helpdesk):
+- Summary stat cards: Open, In Progress, Resolved, Critical counts from real DB
+- Search bar + status filter tabs (All/Open/In Progress/Resolved/Closed)
+- Ticket list cards: priority badge (critical=red, high=orange, medium=yellow, low=blue), category tag, status, assigned_to, time ago
+- "New Ticket" button → modal form with all fields
+- Click ticket → detail modal with all info + status update dropdown + resolution notes save
+- Full CRUD wired to base44.entities.Ticket
+
+PAGE 3 — VULNERABILITY SCANNER (/scanner):
+- Text input for domain or IP + Scan button
+- On scan: call base44.integrations.Core.InvokeLLM with model "claude_sonnet_4_6" asking for comprehensive security assessment: open ports, SSL/TLS, HTTP headers, DNS, XSS/SQLi/CSRF, CVEs, WAF detection, CVSS scores
+- Response schema: risk_score (0-100), risk_level (critical/high/medium/low/safe), summary, open_ports[], services[], vulnerabilities[] (title/severity/category/description/remediation/cvss_score), dns_info, ssl_info, whois_info
+- Save result to NetworkScan entity
+- Display: animated SVG circular risk gauge (red≥80, orange≥60, yellow≥40, blue≥20, green<20), vuln count cards (critical/high/medium/low), open ports table, services list, DNS/SSL info panels
+- Expandable vulnerability cards sorted by severity with remediation text
+- Severity filter buttons (All/Critical/High/Medium/Low)
+- Scan history list of past NetworkScan records
+- Scanning animation (rotating border + shield icon) while processing
+
+PAGE 4 — ASSET INVENTORY (/assets):
+- Status summary cards: Online (green), Offline (red), Maintenance (yellow), Decommissioned (gray) with real counts
+- Search + status filter buttons
+- Asset grid cards: icon per type (Server→server, laptop/workstation→Monitor, switch/router→Network, firewall→Shield, cloud→Cloud, storage→HardDrive, printer→Printer), status badge, IP, OS, department, location
+- "Add Asset" button → modal form with all fields
+- Click asset card → same modal pre-filled for editing
+- Full CRUD wired to base44.entities.Asset
+
+PAGE 5 — INCIDENT MANAGER (/incidents):
+- Summary cards: Active (red), Investigating (orange), Mitigated (yellow), Resolved (green) with real counts
+- Incident list: severity badge (P1=red, P2=orange, P3=yellow, P4=blue), status badge, affected systems, assigned team, time ago. P1 incidents have red border glow.
+- "New Incident" button → creation modal
+- Click incident → detail modal with all fields + status update dropdown
+- Full CRUD wired to base44.entities.Incident
+
+PAGE 6 — NETWORK TOOLS (/network):
+- 6 tool selector buttons: Ping (Activity icon), Traceroute (GitBranch), DNS Lookup (Search), WHOIS (Globe), Port Check (Server), SSL Check (Lock)
+- Target host text input + Run button
+- On run: call InvokeLLM with tool-specific prompts using REAL knowledge about the target (not simulated):
+  Ping: realistic ICMP with geo-based latency for that actual host
+  Traceroute: real ISP/CDN hop hostnames for that actual target
+  DNS Lookup: real DNS records (A/AAAA/MX/NS/TXT/SOA) for that domain
+  WHOIS: real registrar, dates, nameservers for that domain
+  Port Check: ports 21,22,25,53,80,443,3306,3389,8080,8443 based on host's actual services
+  SSL Check: real cert issuer, SANs, TLS version, cipher suite, HSTS, OCSP
+- Terminal-style output (dark bg, monospace font, green/cyan text, scrollable)
+- Session history of previous runs shown below terminal
+
+SHARED COMPONENTS:
+- PageHeader component: icon + title + subtitle + optional right-side children
+- StatCard component: icon, label, value, color, bg gradient, border color, framer-motion delay prop
+- HowToUseModal component: auto-shows on first visit via localStorage key 'infraiq_howto_seen', floating "?" button bottom-right to reopen. Shows grid of all 6 modules with step-by-step guides. Animated with framer-motion.
+
+SAMPLE DATA — populate all entities with realistic IT data:
+Tickets: "VPN connectivity issues affecting remote workers" (network/high/open), "Ransomware alert on FINANCE-PC-07" (security/critical/in_progress), "Exchange certificate expiring in 14 days" (software/high/open), "Printer offline in HR department" (hardware/low/open), "New employee needs AD account" (access/medium/open), "Azure VM unreachable" (cloud/high/in_progress), "Slow database queries on ERP" (software/medium/open), "WiFi drops in Building B" (network/medium/open)
+Assets: WEB-SRV-01 (server/192.168.1.10/Ubuntu 22.04/online/Data Center), DB-SRV-01 (server/192.168.1.11/Windows Server 2022/online/Data Center), CORE-SW-01 (switch/192.168.1.1/Cisco IOS/online/Network Room), FW-01 (firewall/10.0.0.1/FortiOS/online/Data Center), FINANCE-PC-07 (workstation/192.168.1.45/Windows 11/offline/Finance Dept), DEV-LAPTOP-03 (laptop/192.168.1.67/macOS Ventura/online/Engineering), CLOUD-AWS-01 (cloud_instance/54.21.33.12/Amazon Linux 2/online/AWS us-east-1), BACKUP-NAS-01 (storage/192.168.1.20/TrueNAS/maintenance/Data Center)
+Incidents: "Primary Database Cluster Failover" (P1/active/DB-SRV-01,DB-SRV-02), "Email Gateway Intermittent Failures" (P2/investigating/MAIL-SRV-01), "VPN Latency Degradation" (P3/mitigated/VPN-GW-01), "Scheduled Maintenance Window" (P4/resolved/CORE-SW-01)
+
+STYLING:
+- Global dark bg: #070b14
+- Cards: bg-gray-900/60, border-gray-800, rounded-2xl, p-5
+- Section accent colors: Dashboard=cyan, Scanner=red, Network Tools=purple, Help Desk=blue, Assets=green, Incidents=orange
+- All charts use dark tooltips (bg #1f2937, border #374151, borderRadius 8)
+- Responsive: 2-col mobile, 4-col desktop stat grids
+- Sidebar fixed on desktop, drawer on mobile

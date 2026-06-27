@@ -1,0 +1,20 @@
+import app from "./app";
+import { logger } from "./lib/logger";
+
+// In Replit, PORT is injected by the workflow runner.
+// Locally, default to 5000.
+const rawPort = process.env["PORT"] ?? "5000";
+const port = Number(rawPort);
+
+if (Number.isNaN(port) || port <= 0) {
+  throw new Error(`Invalid PORT value: "${rawPort}"`);
+}
+
+app.listen(port, (err) => {
+  if (err) {
+    logger.error({ err }, "Error listening on port");
+    process.exit(1);
+  }
+
+  logger.info({ port }, "Server listening");
+});
